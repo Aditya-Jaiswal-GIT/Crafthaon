@@ -1,0 +1,109 @@
+<div class="max-w-7xl mx-auto">
+    <!-- Page Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-secondary-900">Classrooms</h1>
+            <p class="mt-1 text-secondary-500">Manage your classrooms, labs, and lecture halls.</p>
+        </div>
+        <button id="add-classroom-btn"
+            class="flex items-center justify-center gap-2 h-10 px-5 bg-[#2563eb] text-white rounded-md text-sm font-semibold shadow-sm hover:bg-[#1d4ed8] transition-colors">
+            <span class="material-symbols-outlined">add</span>
+            <span>Add Classroom</span>
+        </button>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="mb-8">
+        <div class="relative">
+            <span
+                class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-secondary-400">search</span>
+            <input id="search-input"
+                class="w-full h-12 pl-12 pr-4 rounded-md border border-secondary-200 bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                placeholder="Search classrooms by name, building, or type..." type="text" />
+        </div>
+    </div>
+
+    <!-- Classrooms Container -->
+    <div id="classrooms-container" class="space-y-12">
+        <!-- Classrooms will be dynamically loaded here -->
+        <div class="text-center text-gray-500 py-12">Loading classrooms...</div>
+    </div>
+</div>
+
+<!-- Add/Edit Classroom Modal -->
+<div id="classroom-modal" class="hidden fixed inset-0 bg-gray-500 bg-opacity-75 z-50 overflow-y-auto">
+    <div class="flex min-h-screen items-center justify-center p-4">
+        <div class="relative bg-white rounded-lg shadow-xl max-w-2xl w-full p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h3 id="modal-title" class="text-2xl font-bold text-gray-900">Add Classroom</h3>
+                <button onclick="closeClassroomModal()" class="text-gray-400 hover:text-gray-600">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <form id="classroom-form" onsubmit="handleClassroomSubmit(event)">
+                <div class="space-y-4">
+                    <!-- Room Name -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Room Number/Name</label>
+                        <input type="text" name="room_number" required
+                            class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="e.g. A101, Lab 1, Main Hall">
+                    </div>
+
+                    <!-- Building/Block -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Building/Block</label>
+                        <input type="text" name="building" required
+                            class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="e.g. Block A, Main Building">
+                    </div>
+
+                    <!-- Room Type -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Room Type</label>
+                        <select name="room_type" required
+                            class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Select Type</option>
+                            <option value="Lecture Hall">Lecture Hall</option>
+                            <option value="Standard Classroom">Standard Classroom</option>
+                            <option value="Lab">Lab</option>
+                            <option value="Computer Lab">Computer Lab</option>
+                            <option value="Interactive Classroom">Interactive Classroom</option>
+                            <option value="Seminar Room">Seminar Room</option>
+                            <option value="Auditorium">Auditorium</option>
+                        </select>
+                    </div>
+
+                    <!-- Capacity -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Student Capacity</label>
+                        <input type="number" name="capacity" required min="1"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="e.g. 30">
+                    </div>
+
+                    <!-- Equipment (optional) -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Equipment (Optional)</label>
+                        <input type="text" name="equipment"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="e.g. Projector, Whiteboard (comma-separated)">
+                        <p class="text-xs text-gray-500 mt-1">Separate multiple items with commas</p>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 mt-6">
+                    <button type="submit"
+                        class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors font-medium">
+                        Save Classroom
+                    </button>
+                    <button type="button" onclick="closeClassroomModal()"
+                        class="px-6 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

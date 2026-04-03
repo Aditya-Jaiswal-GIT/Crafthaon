@@ -1,6 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
-@import './styles/variables.css';
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Roboto:wght@400;500;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -8,28 +6,137 @@
 
 @layer base {
   body {
-    @apply bg-neutral-gray-100 text-neutral-gray-900 font-sans antialiased;
+    @apply bg-md-background text-md-on-background font-sans antialiased min-h-screen relative overflow-x-hidden;
   }
   
   h1, h2, h3, h4, h5, h6 {
-    @apply font-semibold text-primary-navy;
+    @apply font-medium text-md-on-background tracking-tight;
+  }
+
+  /* Decorative organic shapes */
+  body::before {
+    content: "";
+    @apply absolute -top-40 -right-40 w-96 h-96 bg-md-secondary-container/30 rounded-[100px] rounded-tr-[20px] blur-3xl mix-blend-multiply -z-10 pointer-events-none;
+  }
+  body::after {
+    content: "";
+    @apply absolute top-1/4 -left-20 w-80 h-80 bg-md-tertiary/20 rounded-full blur-3xl mix-blend-multiply -z-10 pointer-events-none;
   }
 }
 
 @layer components {
+  /* Buttons */
   .btn-primary {
-    @apply bg-primary-blue text-white font-semibold py-2 px-4 rounded-sm transition-colors duration-200 hover:bg-primary-navy active:transform active:scale-[0.98];
+    @apply bg-md-primary text-md-on-primary rounded-full px-6 py-2 h-10 font-medium tracking-wide transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-md-primary/90 hover:shadow-md active:bg-md-primary/80 active:scale-95 focus-visible:ring-2 focus-visible:ring-md-primary focus-visible:ring-offset-2 flex items-center justify-center;
   }
   
+  .btn-secondary {
+    @apply bg-md-secondary-container text-md-on-secondary-container rounded-full px-6 py-2 h-10 font-medium tracking-wide transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-md-secondary-container/90 hover:shadow-md active:bg-md-secondary-container/80 active:scale-95 focus-visible:ring-2 focus-visible:ring-md-primary focus-visible:ring-offset-2 flex items-center justify-center;
+  }
+
+  .btn-outlined {
+    @apply bg-transparent border border-md-outline text-md-primary rounded-full px-6 py-2 h-10 font-medium tracking-wide transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-md-primary/5 hover:shadow-sm active:bg-md-primary/10 active:scale-95 focus-visible:ring-2 focus-visible:ring-md-primary focus-visible:ring-offset-2 flex items-center justify-center;
+  }
+
+  .btn-ghost {
+    @apply bg-transparent text-md-primary rounded-full px-6 py-2 h-10 font-medium tracking-wide transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-md-primary/10 active:bg-md-primary/15 active:scale-95 focus-visible:ring-2 focus-visible:ring-md-primary focus-visible:ring-offset-2 flex items-center justify-center;
+  }
+  
+  .fab {
+    @apply bg-md-tertiary text-white w-14 h-14 rounded-2xl flex items-center justify-center shadow-md transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] hover:shadow-xl hover:bg-md-tertiary/90 active:scale-95 focus-visible:ring-2 focus-visible:ring-md-primary focus-visible:ring-offset-2;
+  }
+
+  /* Cards */
   .card {
-    @apply bg-white border border-neutral-gray-300 rounded-md shadow-sm p-6;
+    @apply bg-md-surface-container rounded-[24px] shadow-sm p-6 lg:p-8 transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] hover:shadow-md border-0 text-md-on-background relative overflow-hidden hover:bg-md-surface-variant/20 hover:scale-[1.02];
   }
   
   .card-header {
-    @apply border-b-2 border-neutral-gray-100 pb-3 mb-4 text-lg font-semibold text-primary-navy;
+    @apply text-[24px] leading-8 font-medium text-md-on-background mb-4 tracking-tight;
   }
   
+  /* Inputs */
   .input-field {
-    @apply w-full border border-neutral-gray-300 rounded-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary-light focus:border-transparent transition-all duration-200;
+    @apply w-full bg-md-surface-container-low text-md-on-background rounded-t-[12px] rounded-b-none border-0 border-b-2 border-md-outline h-14 px-4 py-2 focus:outline-none focus:border-md-primary focus:ring-0 transition-colors duration-200;
+  }
+  
+  .input-label {
+    @apply text-md-on-surface-variant/80 text-sm font-medium mb-1 block;
+  }
+
+  /* Containers */
+  .hero-container {
+    @apply bg-md-surface-container rounded-[32px] md:rounded-[48px] p-8 md:p-16 relative overflow-hidden;
+  }
+
+  .glass-card {
+    @apply bg-white/10 backdrop-blur-md border border-white/20 rounded-[24px] p-6 lg:p-8 shadow-sm hover:shadow-md transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)];
+  }
+
+  /* GRAIN TEXTURE OVERLAY */
+  .grain-overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    animation: grain 8s steps(10) infinite;
+  }
+  .grain-overlay > * { position: relative; z-index: 1; }
+
+  .stat-display {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: inherit;
+  }
+
+  .heading-display {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .section-watermark {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(4rem, 10vw, 8rem);
+    font-weight: 400;
+    opacity: 0.04;
+    user-select: none;
+    pointer-events: none;
+    white-space: nowrap;
+    position: absolute;
+    top: 50%;
+    left: -1rem;
+    transform: translateY(-50%);
+    z-index: 0;
+  }
+
+  /* Skeleton Loading */
+  .skeleton {
+    @apply bg-md-surface-variant/20 rounded-lg relative overflow-hidden;
+  }
+  
+  .skeleton::after {
+    content: "";
+    @apply absolute inset-0 -translate-x-full;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.05),
+      transparent
+    );
+    animation: shimmer 1.5s infinite;
+  }
+
+  @keyframes shimmer {
+    100% {
+      transform: translateX(100%);
+    }
   }
 }

@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'danger';
+  variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
 }
@@ -15,24 +15,23 @@ const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props 
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center font-medium transition-all duration-200 rounded-sm focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
-  
   const variants = {
-    primary: 'bg-primary-blue text-white hover:bg-primary-navy focus:ring-primary-blue',
-    secondary: 'bg-neutral-gray-300 text-neutral-gray-900 hover:bg-neutral-gray-500 hover:text-white focus:ring-neutral-gray-500',
-    outline: 'border-2 border-primary-blue text-primary-blue hover:bg-primary-blue hover:text-white focus:ring-primary-blue',
-    danger: 'bg-error text-white hover:bg-red-800 focus:ring-error',
+    primary: 'btn-primary',
+    secondary: 'btn-secondary',
+    outline: 'btn-outlined',
+    danger: 'btn-primary bg-red-600 hover:bg-red-700 focus:ring-red-500',
+    ghost: 'bg-transparent hover:bg-md-surface-variant/50 text-md-on-surface-variant flex items-center justify-center transition-all',
   };
   
   const sizes = {
-    sm: 'px-3 py-1.5 text-sm',
-    md: 'px-4 py-2 text-base',
-    lg: 'px-6 py-3 text-lg',
+    sm: 'h-8 px-4 text-sm',
+    md: 'h-10 px-6 text-base',
+    lg: 'h-12 px-8 text-lg',
   };
 
   return (
     <button
-      className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`${variants[variant]} ${sizes[size]} ${className}`}
       disabled={disabled || isLoading}
       {...props}
     >

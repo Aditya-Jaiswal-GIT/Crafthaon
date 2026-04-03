@@ -1,0 +1,83 @@
+### Crafthaon Professional EdTech REST API Test Suite
+# Use with VS Code REST Client extension
+
+@baseUrl = http://localhost:3001/api/v1
+@authToken = {{login.response.body.data.accessToken}}
+@schoolId = {{login.response.body.data.user.schoolId}}
+
+### 0. Registration (Admin creates a new school)
+# @name registerAdmin
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "firstName": "Super",
+    "lastName": "Admin",
+    "email": "super.admin@crafthaon.edu",
+    "password": "SecurePassword123!",
+    "role": "SCHOOL_ADMIN",
+    "schoolName": "Crafthaon Elite International"
+}
+
+### 1. Authentication
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "super.admin@crafthaon.edu",
+    "password": "SecurePassword123!"
+}
+
+### 2. Get Profile (P11.2 Audit)
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{authToken}}
+
+### 3. Students - List
+# @name listStudents
+GET {{baseUrl}}/students
+Authorization: Bearer {{authToken}}
+
+### 4. Students - Create
+POST {{baseUrl}}/students
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "firstName": "Testing",
+    "lastName": "Student",
+    "email": "tester.stu@example.com",
+    "password": "Password123!",
+    "rollNumber": "TEST001",
+    "gender": "MALE",
+    "classId": "default-class-id"
+}
+
+### 5. Grades - List
+GET {{baseUrl}}/grades?classId=default-class-id&subjectId=default-subject-id
+Authorization: Bearer {{authToken}}
+
+### 6. Attendance - Mark
+POST {{baseUrl}}/attendance
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "classId": "default-class-id",
+    "date": "2024-04-03",
+    "records": [
+        { "studentId": "student-id-from-list", "status": "PRESENT" }
+    ]
+}
+
+### 7. Analytics - Overview
+GET {{baseUrl}}/analytics/overview
+Authorization: Bearer {{authToken}}
+
+### 8. Forgot Password
+POST {{baseUrl}}/auth/forgot-password
+Content-Type: application/json
+
+{
+    "email": "admin@crafthaon.edu"
+}
