@@ -3,22 +3,29 @@ import { useNavigate, Link } from 'react-router-dom';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Input from '../../components/ui/Input';
-import { ShieldCheck, Mail, Lock } from 'lucide-react';
+import { ShieldCheck, Mail, Lock, AlertCircle } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const navigate = useNavigate();
+  const { login } = useAuth();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      await login(email, password);
       navigate('/dashboard');
-    }, 1000);
+    } catch (err: any) {
+      setError(err.message || 'Invalid email or password. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -35,6 +42,13 @@ const LoginPage: React.FC = () => {
         </div>
 
         <Card title="Portal Login" className="shadow-lg border-t-4 border-t-primary-blue">
+          {error && (
+            <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 rounded-sm px-4 py-3 mb-4 text-sm">
+              <AlertCircle size={16} className="shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
           <form onSubmit={handleLogin} className="space-y-4 pt-2">
             <Input
               label="Email Address"
@@ -54,19 +68,7 @@ const LoginPage: React.FC = () => {
               onChange={(e) => setPassword(e.target.value)}
               required
               icon={<Lock size={18} />}
-              helperText="Must be at least 12 characters"
             />
-
-
-            <div className="flex items-center justify-between py-2 text-sm">
-              <label className="flex items-center text-neutral-gray-700 cursor-pointer">
-                <input type="checkbox" className="h-4 w-4 text-primary-blue border-neutral-gray-300 rounded focus:ring-primary-blue mr-2" />
-                Remember me
-              </label>
-              <Link to="/forgot-password" title="Recover Password"className="text-primary-blue hover:text-primary-navy font-semibold">
-                Forgot password?
-              </Link>
-            </div>
 
             <Button
               type="submit"

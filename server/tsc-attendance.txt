@@ -1,0 +1,14 @@
+src/controllers/attendance.controller.ts(23,64): error TS2322: Type 'string | string[]' is not assignable to type 'string | undefined'.
+  Type 'string[]' is not assignable to type 'string'.
+src/controllers/attendance.controller.ts(171,9): error TS2322: Type 'string | string[]' is not assignable to type 'string | StringFilter<"Attendance"> | undefined'.
+  Type 'string[]' is not assignable to type 'string | StringFilter<"Attendance"> | undefined'.
+src/controllers/attendance.controller.ts(184,16): error TS2322: Type 'string | string[]' is not assignable to type 'string | StringNullableFilter<"Student"> | null | undefined'.
+  Type 'string[]' is not assignable to type 'string | StringNullableFilter<"Student"> | null | undefined'.
+src/controllers/attendance.controller.ts(211,16): error TS2322: Type 'string | string[]' is not assignable to type 'string | StringFilter<"Attendance"> | undefined'.
+  Type 'string[]' is not assignable to type 'string | StringFilter<"Attendance"> | undefined'.
+src/controllers/attendance.controller.ts(234,9): error TS2322: Type 'string | string[]' is not assignable to type 'string | StringFilter<"Attendance"> | undefined'.
+  Type 'string[]' is not assignable to type 'string | StringFilter<"Attendance"> | undefined'.
+src/controllers/attendance.controller.ts(250,11): error TS2551: Property 'student' does not exist on type '{ id: string; date: Date; status: string; markedAt: Date; location: string | null; studentId: string; classId: string; }'. Did you mean 'studentId'?
+src/controllers/attendance.controller.ts(251,16): error TS2551: Property 'student' does not exist on type '{ id: string; date: Date; status: string; markedAt: Date; location: string | null; studentId: string; classId: string; }'. Did you mean 'studentId'?
+src/controllers/attendance.controller.ts(252,12): error TS2551: Property 'student' does not exist on type '{ id: string; date: Date; status: string; markedAt: Date; location: string | null; studentId: string; classId: string; }'. Did you mean 'studentId'?
+src/controllers/attendance.controller.ts(253,16): error TS2551: Property 'class' does not exist on type '{ id: string; date: Date; status: string; markedAt: Date; location: string | null; studentId: string; classId: string; }'. Did you mean 'classId'?

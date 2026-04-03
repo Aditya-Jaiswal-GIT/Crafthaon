@@ -1,0 +1,36 @@
+src/controllers/class.controller.ts(34,16): error TS2322: Type 'string | string[]' is not assignable to type 'string | undefined'.
+  Type 'string[]' is not assignable to type 'string'.
+src/controllers/class.controller.ts(83,64): error TS2322: Type 'string | string[]' is not assignable to type 'string | undefined'.
+  Type 'string[]' is not assignable to type 'string'.
+src/controllers/class.controller.ts(90,16): error TS2322: Type 'string | string[]' is not assignable to type 'string | undefined'.
+  Type 'string[]' is not assignable to type 'string'.
+src/controllers/class.controller.ts(106,64): error TS2322: Type 'string | string[]' is not assignable to type 'string | undefined'.
+  Type 'string[]' is not assignable to type 'string'.
+src/controllers/class.controller.ts(113,16): error TS2322: Type 'string | string[]' is not assignable to type 'string | undefined'.
+  Type 'string[]' is not assignable to type 'string'.
+src/controllers/class.controller.ts(134,16): error TS2322: Type 'string | string[]' is not assignable to type 'string | undefined'.
+  Type 'string[]' is not assignable to type 'string'.
+src/controllers/class.controller.ts(156,15): error TS2322: Type 'string | string[]' is not assignable to type 'string | NullableStringFieldUpdateOperationsInput | null | undefined'.
+  Type 'string[]' is not assignable to type 'string | NullableStringFieldUpdateOperationsInput | null | undefined'.
+src/controllers/student.controller.ts(33,16): error TS2322: Type 'string | string[]' is not assignable to type 'string | undefined'.
+  Type 'string[]' is not assignable to type 'string'.
+src/controllers/student.controller.ts(108,16): error TS2322: Type 'string | string[]' is not assignable to type 'string | undefined'.
+  Type 'string[]' is not assignable to type 'string'.
+src/controllers/student.controller.ts(112,30): error TS2339: Property 'user' does not exist on type '{ id: string; rollNumber: string; userId: string; classId: string | null; }'.
+src/controllers/student.controller.ts(122,35): error TS2339: Property 'user' does not exist on type '{ id: string; rollNumber: string; userId: string; classId: string | null; }'.
+src/controllers/student.controller.ts(123,82): error TS2339: Property 'user' does not exist on type '{ id: string; rollNumber: string; userId: string; classId: string | null; }'.
+src/controllers/student.controller.ts(130,18): error TS2322: Type 'string | string[]' is not assignable to type 'string | undefined'.
+  Type 'string[]' is not assignable to type 'string'.
+src/controllers/student.controller.ts(151,16): error TS2322: Type 'string | string[]' is not assignable to type 'string | undefined'.
+  Type 'string[]' is not assignable to type 'string'.
+src/controllers/teacher.controller.ts(29,16): error TS2322: Type 'string | string[]' is not assignable to type 'string | undefined'.
+  Type 'string[]' is not assignable to type 'string'.
+src/controllers/teacher.controller.ts(97,16): error TS2322: Type 'string | string[]' is not assignable to type 'string | undefined'.
+  Type 'string[]' is not assignable to type 'string'.
+src/controllers/teacher.controller.ts(101,30): error TS2339: Property 'user' does not exist on type '{ id: string; department: string; userId: string; }'.
+src/controllers/teacher.controller.ts(111,35): error TS2339: Property 'user' does not exist on type '{ id: string; department: string; userId: string; }'.
+src/controllers/teacher.controller.ts(112,82): error TS2339: Property 'user' does not exist on type '{ id: string; department: string; userId: string; }'.
+src/controllers/teacher.controller.ts(119,18): error TS2322: Type 'string | string[]' is not assignable to type 'string | undefined'.
+  Type 'string[]' is not assignable to type 'string'.
+src/controllers/teacher.controller.ts(139,16): error TS2322: Type 'string | string[]' is not assignable to type 'string | undefined'.
+  Type 'string[]' is not assignable to type 'string'.

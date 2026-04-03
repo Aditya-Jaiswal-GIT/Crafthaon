@@ -1,0 +1,95 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String      @id @default(uuid())
+  email         String      @unique
+  password      String
+  name          String
+  role          String      @default("STUDENT") // ADMIN, TEACHER, STUDENT
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  institutionId String?
+  institution   Institution? @relation(fields: [institutionId], references: [id])
+  student       Student?
+  teacher       Teacher?
+}
+
+model Institution {
+  id        String   @id @default(uuid())
+  name      String
+  address   String?
+  users     User[]
+  classes   Class[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Student {
+  id            String      @id @default(uuid())
+  rollNumber    String      @unique
+  userId        String      @unique
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classId       String?
+  class         Class?      @relation(fields: [classId], references: [id])
+  attendances   Attendance[]
+  grades        Grade[]
+}
+
+model Teacher {
+  id            String   @id @default(uuid())
+  department    String
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classes       Class[]
+}
+
+model Class {
+  id            String       @id @default(uuid())
+  name          String
+  institutionId String
+  institution   Institution  @relation(fields: [institutionId], references: [id])
+  teacherId     String?
+  teacher       Teacher?     @relation(fields: [teacherId], references: [id])
+  students      Student[]
+  attendances   Attendance[]
+  grades        Grade[]
+  // Geo-fencing fields (optional - if set, location is validated on attendance mark)
+  geoLat        Float?
+  geoLng        Float?
+  geoRadius     Float?       // radius in meters, default 100
+}
+
+model Attendance {
+  id        String   @id @default(uuid())
+  date      DateTime @default(now())
+  status    String   // PRESENT, ABSENT, LATE
+  markedAt  DateTime @default(now())
+  location  String?  // JSON: { lat, lng } — for geo-fencing audit
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id])
+  classId   String
+  class     Class    @relation(fields: [classId], references: [id])
+
+  @@unique([studentId, classId, date])
+}
+
+model Grade {
+  id        String   @id @default(uuid())
+  subject   String
+  score     Float
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id])
+  classId   String
+  class     Class    @relation(fields: [classId], references: [id])
+  createdAt DateTime @default(now())
+}
