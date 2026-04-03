@@ -1,7 +1,7 @@
 import React from 'react';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
-import { FileDown, FileText, PieChart, Download } from 'lucide-react';
+import { FileDown, PieChart, Download } from 'lucide-react';
 
 const ReportsPage: React.FC = () => {
   const reports = [

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Sidebar from './Sidebar';
 import { Menu, LogOut, Bell, Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -10,9 +11,10 @@ interface MainLayoutProps {
 const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
+  const { logout, user } = useAuth();
 
   const handleLogout = () => {
-    // In a real app, this would clear tokens/context
+    logout();
     navigate('/login');
   };
 
@@ -47,6 +49,11 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
               <span className="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
             </button>
             <div className="h-8 w-px bg-neutral-gray-300 mx-2 hidden sm:block"></div>
+            {user && (
+              <span className="hidden md:block text-sm font-medium text-primary-navy">
+                {user.name}
+              </span>
+            )}
             <button 
               onClick={handleLogout}
               className="flex items-center text-sm font-medium text-neutral-gray-700 hover:text-primary-navy"
