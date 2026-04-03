@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
+@import './styles/variables.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-neutral-gray-100 text-neutral-gray-900 font-sans antialiased;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold text-primary-navy;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary-blue text-white font-semibold py-2 px-4 rounded-sm transition-colors duration-200 hover:bg-primary-navy active:transform active:scale-[0.98];
+  }
+  
+  .card {
+    @apply bg-white border border-neutral-gray-300 rounded-md shadow-sm p-6;
+  }
+  
+  .card-header {
+    @apply border-b-2 border-neutral-gray-100 pb-3 mb-4 text-lg font-semibold text-primary-navy;
+  }
+  
+  .input-field {
+    @apply w-full border border-neutral-gray-300 rounded-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-primary-light focus:border-transparent transition-all duration-200;
+  }
+}

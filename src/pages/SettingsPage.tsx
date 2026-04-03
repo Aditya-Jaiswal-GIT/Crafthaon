@@ -1,0 +1,79 @@
+import React from 'react';
+import Card from '../components/ui/Card';
+import Button from '../components/ui/Button';
+import Input from '../components/ui/Input';
+import { Settings, Shield, Bell, User, Building } from 'lucide-react';
+
+const SettingsPage: React.FC = () => {
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-primary-navy">System Settings</h1>
+          <p className="text-neutral-gray-700">Configure institutional preferences, user security, and system notifications.</p>
+        </div>
+        <Button className="mt-4 md:mt-0">
+          Save All Changes
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        {/* Settings Navigation */}
+        <div className="lg:col-span-1 space-y-1">
+          <button className="flex items-center w-full px-4 py-2 text-sm font-medium rounded-sm bg-primary-blue text-white">
+            <User size={18} className="mr-3" />
+            General Information
+          </button>
+          <button className="flex items-center w-full px-4 py-2 text-sm font-medium rounded-sm text-neutral-gray-700 hover:bg-neutral-gray-100 transition-colors">
+            <Building size={18} className="mr-3" />
+            Institutional Profile
+          </button>
+          <button className="flex items-center w-full px-4 py-2 text-sm font-medium rounded-sm text-neutral-gray-700 hover:bg-neutral-gray-100 transition-colors">
+            <Shield size={18} className="mr-3" />
+            Security & Login
+          </button>
+          <button className="flex items-center w-full px-4 py-2 text-sm font-medium rounded-sm text-neutral-gray-700 hover:bg-neutral-gray-100 transition-colors">
+            <Bell size={18} className="mr-3" />
+            Notifications
+          </button>
+        </div>
+
+        {/* Settings Content */}
+        <div className="lg:col-span-3 space-y-6">
+          <Card title="General Account Settings">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Input label="Site Title" value="Smart Academic Automation System (SAAS)" readOnly />
+              <Input label="Administrator Name" value="Institutional Admin" readOnly />
+              <Input label="Email Language" value="English (United States)" readOnly />
+              <Input label="Time Zone" value="GMT+5:30 (India Standard Time)" readOnly />
+            </div>
+            <div className="mt-6 flex justify-end">
+              <Button variant="outline" size="sm">
+                Edit Information
+              </Button>
+            </div>
+          </Card>
+
+          <Card title="Security Preferences">
+            <div className="flex items-center justify-between py-4 border-b border-neutral-gray-100">
+               <div>
+                  <p className="font-semibold text-primary-navy">Two-Factor Authentication</p>
+                  <p className="text-xs text-neutral-gray-500">Add an extra layer of security to your admin account.</p>
+               </div>
+               <Button variant="outline" size="sm">Enable 2FA</Button>
+            </div>
+            <div className="flex items-center justify-between py-4">
+               <div>
+                  <p className="font-semibold text-primary-navy">Session Management</p>
+                  <p className="text-xs text-neutral-gray-500">Automatically log out after inactivity.</p>
+               </div>
+               <Button variant="outline" size="sm" className="text-error border-error hover:bg-error hover:text-white">Sign out all sessions</Button>
+            </div>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SettingsPage;

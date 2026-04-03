@@ -1,0 +1,36 @@
+:root {
+  /* Primary Colors */
+  --color-primary-navy: #1B3A5F;
+  --color-primary-blue: #2C5282;
+  --color-primary-light: #4299E1;
+  
+  /* Neutral Colors */
+  --color-gray-900: #1A202C;
+  --color-gray-700: #4A5568;
+  --color-gray-500: #718096;
+  --color-gray-300: #CBD5E0;
+  --color-gray-100: #F7FAFC;
+  --color-white: #FFFFFF;
+  
+  /* Semantic Colors */
+  --color-success: #2F855A;
+  --color-warning: #B7791F;
+  --color-error: #C53030;
+  --color-info: #2B6CB0;
+  
+  /* Typography */
+  --font-primary: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+  
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  
+  /* Borders */
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+}
