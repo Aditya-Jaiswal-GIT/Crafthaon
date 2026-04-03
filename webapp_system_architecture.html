@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans, sans-serif); background: transparent; color: var(--color-text-primary); }
+
+.arch-wrapper { padding: 16px 0 24px; }
+
+.top-row { display: flex; gap: 12px; justify-content: center; margin-bottom: 10px; }
+.arrow-down { text-align: center; font-size: 18px; color: var(--color-text-tertiary); margin: 2px 0; }
+.auth-row { display: flex; gap: 12px; justify-content: center; margin-bottom: 6px; }
+
+.box {
+  border: 0.5px solid var(--color-border-primary);
+  border-radius: 10px;
+  background: var(--color-background-secondary);
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s;
+  position: relative;
+}
+.box:hover { border-color: var(--color-border-secondary); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+
+.box.purple { background: #EEEDFE; border-color: #AFA9EC; }
+.box.purple .label { color: #3C3489; }
+.box.purple .sub { color: #534AB7; }
+@media (prefers-color-scheme: dark) {
+  .box.purple { background: #26215C; border-color: #534AB7; }
+  .box.purple .label { color: #CECBF6; }
+  .box.purple .sub { color: #AFA9EC; }
+}
+
+.box.teal { background: #E1F5EE; border-color: #5DCAA5; }
+.box.teal .label { color: #085041; }
+.box.teal .sub { color: #0F6E56; }
+@media (prefers-color-scheme: dark) {
+  .box.teal { background: #04342C; border-color: #1D9E75; }
+  .box.teal .label { color: #9FE1CB; }
+  .box.teal .sub { color: #5DCAA5; }
+}
+
+.box.amber { background: #FAEEDA; border-color: #EF9F27; }
+.box.amber .label { color: #412402; }
+.box.amber .sub { color: #854F0B; }
+@media (prefers-color-scheme: dark) {
+  .box.amber { background: #412402; border-color: #BA7517; }
+  .box.amber .label { color: #FAC775; }
+  .box.amber .sub { color: #EF9F27; }
+}
+
+.box.blue { background: #E6F1FB; border-color: #85B7EB; }
+.box.blue .label { color: #042C53; }
+.box.blue .sub { color: #185FA5; }
+@media (prefers-color-scheme: dark) {
+  .box.blue { background: #042C53; border-color: #378ADD; }
+  .box.blue .label { color: #B5D4F4; }
+  .box.blue .sub { color: #85B7EB; }
+}
+
+.box.coral { background: #FAECE7; border-color: #F09977; }
+.box.coral .label { color: #4A1B0C; }
+.box.coral .sub { color: #993C1D; }
+@media (prefers-color-scheme: dark) {
+  .box.coral { background: #4A1B0C; border-color: #D85A30; }
+  .box.coral .label { color: #F5C4B3; }
+  .box.coral .sub { color: #F0997B; }
+}
+
+.box.gray { background: var(--color-background-secondary); border-color: var(--color-border-secondary); }
+.box.gray .label { color: var(--color-text-primary); }
+.box.gray .sub { color: var(--color-text-secondary); }
+
+.label { font-size: 13px; font-weight: 500; }
+.sub { font-size: 11px; margin-top: 2px; }
+
+.center-box { text-align: center; width: 200px; }
+.wide-box { width: 340px; text-align: center; }
+
+.split-row { display: flex; gap: 16px; justify-content: center; align-items: flex-start; margin-top: 8px; }
+.column { display: flex; flex-direction: column; gap: 0; flex: 1; max-width: 320px; }
+.column-header { border-radius: 10px 10px 0 0; text-align: center; padding: 10px 14px 8px; margin-bottom: 0; border-bottom: none; }
+.module { border-radius: 0; border-top: none; text-align: left; padding: 8px 14px; }
+.module:last-child { border-radius: 0 0 10px 10px; }
+
+.divider { width: 0.5px; background: var(--color-border-tertiary); align-self: stretch; margin-top: 0; min-height: 200px; }
+
+.connector-h { display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--color-text-tertiary); font-size: 11px; margin: 6px 0; }
+.line-h { height: 0.5px; background: var(--color-border-tertiary); flex: 1; max-width: 60px; }
+
+.badge { display: inline-block; font-size: 10px; font-weight: 500; border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: middle; }
+.badge-t { background: #EEEDFE; color: #3C3489; }
+.badge-s { background: #E1F5EE; color: #085041; }
+@media (prefers-color-scheme: dark) {
+  .badge-t { background: #3C3489; color: #CECBF6; }
+  .badge-s { background: #085041; color: #9FE1CB; }
+}
+
+.db-row { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+.db-box { font-size: 11px; padding: 6px 12px; border-radius: 8px; }
+
+.section-label { text-align: center; font-size: 10px; font-weight: 500; color: var(--color-text-tertiary); letter-spacing: 0.08em; text-transform: uppercase; margin: 10px 0 4px; }
+
+.tooltip {
+  display: none;
+  position: absolute;
+  left: 50%; top: calc(100% + 6px);
+  transform: translateX(-50%);
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-secondary);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  width: 220px;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  line-height: 1.6;
+  text-align: left;
+}
+.module:hover .tooltip,
+.box:hover .tooltip { display: block; }
+</style>
+</head>
+<body>
+<div class="arch-wrapper">
+
+  <!-- Top layer: Client -->
+  <div class="section-label">Client layer</div>
+  <div class="top-row">
+    <div class="box gray center-box">
+      <div class="label">Registration page</div>
+      <div class="sub">Student or teacher signup</div>
+    </div>
+    <div class="box gray center-box">
+      <div class="label">Login page</div>
+      <div class="sub">Username + password auth</div>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <!-- Auth layer -->
+  <div class="section-label">Auth & routing</div>
+  <div class="auth-row">
+    <div class="box blue wide-box">
+      <div class="label">Auth service <span class="badge" style="background:#E6F1FB;color:#185FA5;border:0.5px solid #85B7EB">JWT / sessions</span></div>
+      <div class="sub">Validates credentials · assigns role · routes to dashboard</div>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <!-- Role dashboards -->
+  <div class="section-label">Role-based dashboards</div>
+  <div class="split-row">
+
+    <!-- Teacher column -->
+    <div class="column">
+      <div class="box purple column-header">
+        <div class="label">Teacher dashboard <span class="badge badge-t">role: teacher</span></div>
+        <div class="sub">Full admin & management access</div>
+      </div>
+
+      <div class="box purple module" style="border-radius:0;border-top:none;" onclick="">
+        <div class="label">1. Attendance management</div>
+        <div class="sub">Upload CSV/Excel · daily or weekly · view history</div>
+        <div class="tooltip">Upload attendance sheets, store all previous records, view per-student attendance at a glance.</div>
+      </div>
+      <div class="box purple module" onclick="">
+        <div class="label">2. Marks distribution</div>
+        <div class="sub">Excel/manual entry · auto CGPA / SGPA / grades</div>
+        <div class="tooltip">Enter exam marks via upload or manually. System auto-calculates CGPA, SGPA and grade letters.</div>
+      </div>
+      <div class="box purple module" onclick="">
+        <div class="label">3. Report card generation</div>
+        <div class="sub">PDF download per student / bulk</div>
+        <div class="tooltip">Generate formatted PDF report cards for individual students or the entire class in one click.</div>
+      </div>
+      <div class="box purple module" onclick="">
+        <div class="label">4. Timetable generator</div>
+        <div class="sub">AI-generated · extra classes for weak students</div>
+        <div class="tooltip">AI engine creates department timetables and suggests extra sessions for underperforming students.</div>
+      </div>
+      <div class="box purple module" onclick="">
+        <div class="label">5. Analytics dashboard</div>
+        <div class="sub">Charts: performance, attendance, subject strength</div>
+        <div class="tooltip">Visual charts showing academic performance, attendance %, weak/strong subjects across the class.</div>
+      </div>
+      <div class="box purple module" onclick="">
+        <div class="label">6. Student information</div>
+        <div class="sub">Full profiles · semester and class wise</div>
+        <div class="tooltip">Searchable student profiles with all data organised by semester and class.</div>
+      </div>
+      <div class="box purple module" style="border-radius:0 0 10px 10px;" onclick="">
+        <div class="label">7. Fees tracker</div>
+        <div class="sub">Payment log · pending alerts</div>
+        <div class="tooltip">Log fees paid, track payment dates and amounts, send alerts when fees are overdue.</div>
+      </div>
+    </div>
+
+    <!-- Student column -->
+    <div class="column">
+      <div class="box teal column-header">
+        <div class="label">Student dashboard <span class="badge badge-s">role: student</span></div>
+        <div class="sub">Personal academic view & downloads</div>
+      </div>
+
+      <div class="box teal module" style="border-radius:0;border-top:none;" onclick="">
+        <div class="label">1. Overall attendance</div>
+        <div class="sub">Days attended · per subject · overall %</div>
+        <div class="tooltip">See total days attended, lecture count per subject and overall average attendance percentage.</div>
+      </div>
+      <div class="box teal module" onclick="">
+        <div class="label">2. Overall marks</div>
+        <div class="sub">Per semester · subject performance %</div>
+        <div class="tooltip">View marks per semester and subject-wise performance percentages.</div>
+      </div>
+      <div class="box teal module" onclick="">
+        <div class="label">3. Report cards</div>
+        <div class="sub">View & download all semesters</div>
+        <div class="tooltip">Access and download PDF report cards for all completed semesters.</div>
+      </div>
+      <div class="box teal module" onclick="">
+        <div class="label">4. View timetable</div>
+        <div class="sub">Regular + updated schedules</div>
+        <div class="tooltip">View the standard timetable and any updated or extra class schedules assigned by the teacher.</div>
+      </div>
+      <div class="box teal module" onclick="">
+        <div class="label">5. Personal analytics</div>
+        <div class="sub">Attendance & marks trends · improvement flags</div>
+        <div class="tooltip">Charts showing personal attendance and marks trends, with flags for subjects needing extra attention.</div>
+      </div>
+      <div class="box teal module" onclick="">
+        <div class="label">6. Edit student info</div>
+        <div class="sub">Update personal details</div>
+        <div class="tooltip">Edit personal information like contact details, address and other profile fields.</div>
+      </div>
+      <div class="box teal module" style="border-radius:0 0 10px 10px;" onclick="">
+        <div class="label">7. Fees & receipts</div>
+        <div class="sub">Download receipts · paid / pending view</div>
+        <div class="tooltip">Download fee receipts, see how much is paid and how much is pending.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down" style="margin-top:10px">↓</div>
+
+  <!-- Backend / API layer -->
+  <div class="section-label">Backend API layer (Node.js / Python)</div>
+  <div class="auth-row">
+    <div class="box amber wide-box">
+      <div class="label">REST API server</div>
+      <div class="sub">Auth · CRUD · file parsing · PDF generation · AI timetable engine</div>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <!-- Data layer -->
+  <div class="section-label">Data layer</div>
+  <div class="db-row">
+    <div class="box coral db-box">
+      <div class="label">Primary DB</div>
+      <div class="sub">PostgreSQL / MySQL</div>
+    </div>
+    <div class="box coral db-box">
+      <div class="label">File storage</div>
+      <div class="sub">S3 / local · CSV, Excel, PDFs</div>
+    </div>
+    <div class="box coral db-box">
+      <div class="label">Cache</div>
+      <div class="sub">Redis · sessions, charts</div>
+    </div>
+    <div class="box coral db-box">
+      <div class="label">Email / SMS</div>
+      <div class="sub">Fees alerts, notifications</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
