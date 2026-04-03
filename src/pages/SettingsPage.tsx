@@ -41,19 +41,19 @@ const SettingsPage: React.FC = () => {
       case 'security':
         return (
           <Card title="Security Preferences">
-            <div className="flex items-center justify-between py-4 border-b border-neutral-gray-100">
+            <div className="flex items-center justify-between py-4 border-b border-md-surface-variant">
                <div>
-                  <p className="font-semibold text-primary-navy">Two-Factor Authentication</p>
-                  <p className="text-xs text-neutral-gray-500">Add an extra layer of security to your admin account.</p>
+                  <p className="font-semibold text-md-on-background">Two-Factor Authentication</p>
+                  <p className="text-xs text-md-outline">Add an extra layer of security to your admin account.</p>
                </div>
                <Button variant="outline" size="sm">Enable 2FA</Button>
             </div>
             <div className="flex items-center justify-between py-4">
                <div>
-                  <p className="font-semibold text-primary-navy">Session Management</p>
-                  <p className="text-xs text-neutral-gray-500">Automatically log out after inactivity.</p>
+                  <p className="font-semibold text-md-on-background">Session Management</p>
+                  <p className="text-xs text-md-outline">Automatically log out after inactivity.</p>
                </div>
-               <Button variant="outline" size="sm" className="text-error border-error hover:bg-error hover:text-white">Sign out all sessions</Button>
+               <Button variant="outline" size="sm" className="text-red-500 border-red-500 hover:bg-error hover:text-white">Sign out all sessions</Button>
             </div>
           </Card>
         );
@@ -65,7 +65,7 @@ const SettingsPage: React.FC = () => {
                    <span className="text-sm">Email notifications for attendance</span>
                    <input type="checkbox" defaultChecked />
                 </div>
-                <div className="flex items-center justify-between py-2 border-t border-neutral-gray-100">
+                <div className="flex items-center justify-between py-2 border-t border-md-surface-variant">
                    <span className="text-sm">System alerts for performance drops</span>
                    <input type="checkbox" defaultChecked />
                 </div>
@@ -78,18 +78,18 @@ const SettingsPage: React.FC = () => {
   };
 
   const navItemClass = (id: string) => `
-    flex items-center w-full px-4 py-2 text-sm font-medium rounded-sm transition-colors duration-200
+    flex items-center w-full px-4 py-2 text-sm font-medium rounded-[24px] transition-colors duration-200
     ${activeTab === id 
-      ? 'bg-primary-blue text-white' 
-      : 'text-neutral-gray-700 hover:bg-neutral-gray-100'}
+      ? 'bg-md-primary text-white' 
+      : 'text-md-on-surface-variant hover:bg-neutral-gray-100'}
   `;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-primary-navy">System Settings</h1>
-          <p className="text-neutral-gray-700">Configure institutional preferences, user security, and system notifications.</p>
+          <h1 className="text-2xl font-bold text-md-on-background">System Settings</h1>
+          <p className="text-md-on-surface-variant">Configure institutional preferences, user security, and system notifications.</p>
         </div>
         <Button className="mt-4 md:mt-0">
           Save All Changes

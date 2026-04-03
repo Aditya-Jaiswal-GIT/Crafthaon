@@ -1,0 +1,225 @@
+This is a great logic flow. You are essentially building a **State-Based Onboarding Flow** that acts as a "Gatekeeper" to the final feature (Timetable Generation). Since you already have the stack (Frontend, Backend, Postgres), we don't need to build from scratch—we just need to wire the logic.
+
+Here is your implementation plan, broken down by Backend Logic, Dashboard Behavior, and the Wizard.
+
+### The Logic Flow Diagram
+
+First, let's visualize the "Smart Button" logic to ensure we are on the same page.
+
+-----
+
+### Phase 1: Backend (The "Status Check" Endpoint)
+
+The dashboard needs to know *where* to send the user. Instead of the frontend guessing, the backend should calculate the "Next Best Action."
+
+**1. Create a new API Endpoint:** `GET /api/timetable/onboarding-status`
+
+**2. The Logic (Python/Node pseudo-code):**
+When this endpoint is hit, it queries your PostgreSQL database:
+
+```javascript
+// Pseudo-code for Backend Logic
+async function getOnboardingStatus(userId) {
+    // 1. Check Course Count
+    const courseCount = await db.query("SELECT count(*) FROM courses WHERE user_id = $1", [userId]);
+    if (courseCount == 0) {
+        return { nextStep: 'COURSES', message: "First, let's add your Courses/Subjects." };
+    }
+
+    // 2. Check Instructor Count
+    const instructorCount = await db.query("SELECT count(*) FROM instructors WHERE user_id = $1", [userId]);
+    if (instructorCount == 0) {
+        return { nextStep: 'INSTRUCTORS', message: "Great! Now add your Instructors." };
+    }
+
+    // 3. Check Classroom Count
+    const classroomCount = await db.query("SELECT count(*) FROM classrooms WHERE user_id = $1", [userId]);
+    if (classroomCount == 0) {
+        return { nextStep: 'CLASSROOMS', message: "Almost there! Add your Classrooms/Labs." };
+    }
+
+    // 4. All checks passed
+    return { nextStep: 'WIZARD', message: "Ready to generate!" };
+}
+```
+
+-----
+
+### Phase 2: Frontend Dashboard (The "Smart Button")
+
+Your "New Timetable" button on the dashboard will not be a simple `<Link>`. It will be a functional button that performs a check before routing.
+
+**1. Button Logic:**
+
+```javascript
+const handleNewTimetableClick = async () => {
+    // Fetch status from the endpoint we created in Phase 1
+    const status = await fetch('/api/timetable/onboarding-status');
+    
+    switch (status.nextStep) {
+        case 'COURSES':
+            showToast(status.message); // "First, let's add courses"
+            router.push('/courses');
+            break;
+        case 'INSTRUCTORS':
+            showToast(status.message);
+            router.push('/instructors');
+            break;
+        case 'CLASSROOMS':
+            showToast(status.message);
+            router.push('/classrooms');
+            break;
+        case 'WIZARD':
+            router.push('/timetable/create'); // The 4-step wizard
+            break;
+    }
+};
+```
+
+**2. Sidebar UX Enhancement:**
+To make this intuitive, you should also visually indicate progress on the sidebar.
+
+  * **Courses:** Show a checkmark (✅) if `count > 0`.
+  * **Instructors:** Show a checkmark (✅) if `count > 0`.
+  * **Classrooms:** Show a checkmark (✅) if `count > 0`.
+
+-----
+
+### Phase 3: The 4-Step Wizard (The Final Step)
+
+When the user finally reaches the wizard, you need a multi-step form. Since this is complex data, do not send data to the backend until the *End*. Use a local state (like React Context or Redux) to hold the data as they move through steps.
+
+**The Wizard Architecture:**
+
+  * **Step 1: Periods & Config**
+      * *Inputs:* Start time (e.g., 8:00 AM), Duration of period (e.g., 60 mins), Number of periods per day.
+      * *Breaks:* Add break slots (e.g., Lunch after Period 4).
+  * **Step 2: Layout & Constraints**
+      * *Inputs:* Working days (Mon-Fri vs Mon-Sat), Half-days.
+      * *Constraints:* "No Math in the afternoon", "Teacher X only works Tuesdays".
+  * **Step 3: Relationship Mapping**
+      * *Action:* This is where you link the data they already created.
+      * *UI:* A grid or dropdowns. "Assign [Math] to [Teacher A] for [Class 10-B] in [Room 101] for [4 sessions/week]."
+  * **Step 4: Review & Generate**
+      * *UI:* Summary of all inputs.
+      * *Action:* The **"GENERATE"** button.
+
+-----
+
+### Phase 4: The "AI" Generation (Algorithm)
+
+This is triggered when the Wizard submits the data.
+
+1.  **The Payload:** The frontend sends a JSON object containing:
+      * The Structure (Time slots, Days)
+      * The Constraints (Teacher availability)
+      * The Relationships (Class X needs Subject Y 4 times a week).
+2.  **The Algorithm (Backend Job):**
+      * Do **not** run this in the HTTP request thread (it might take 10-30 seconds).
+      * **Start a Background Task:** Trigger a Python script or a specialized worker function.
+      * **The Logic:** Use a **Constraint Satisfaction Problem (CSP)** solver or a **Genetic Algorithm**.
+          * *Hard Constraints:* Teachers cannot be in two places at once. Rooms cannot double book.
+          * *Soft Constraints:* Try to put difficult subjects in the morning.
+3.  **Completion:**
+      * Once the algorithm finishes, save the result to the `timetables` table.
+      * Send a notification (WebSocket or Polling) to the frontend: "Timetable Generated\!"
+
+### Summary of Tasks for You:
+
+1.  **Backend:** Write the `onboarding-status` endpoint.
+2.  **Frontend:** Update the Dashboard "New Timetable" button to fetch that status and route accordingly.
+3.  **Frontend:** Build the 4-step Wizard component.
+4.  **Backend:** Write the Algorithm (Constraint Satisfaction) to process the wizard payload.
+
+
+
+PROJECT OBJECTIVE:
+We are implementing a "Smart Gatekeeper" navigation flow for the "New Timetable" feature. The system must enforce a strict data-entry sequence before allowing access to the final Timetable Generation Wizard.
+
+CURRENT INFRASTRUCTURE:
+
+Frontend is established (Dashboard, Sidebar navigation, Course/Instructor/Classroom views).
+
+Backend is established.
+
+PostgreSQL Database is connected.
+
+IMPLEMENTATION REQUIREMENTS:
+
+THE DASHBOARD "NEW TIMETABLE" BUTTON LOGIC
+The "New Timetable" button on the Dashboard must NOT simply link to a page. It must trigger a server-side verification process (a check sequence) to determine the user's progress.
+
+Perform the following checks in this exact order when the button is clicked:
+
+Check A: Course Data Verification
+
+Query the database to see if the current user has created any "Courses" (Subjects).
+
+IF Count == 0: Stop the process. Display a message telling the user they must add courses first. Redirect the user specifically to the "Courses" view (the existing route for the Courses sidebar item).
+
+IF Count > 0: Proceed to Check B.
+
+Check B: Instructor Data Verification
+
+Query the database to see if the current user has added any "Instructors" (Teachers).
+
+IF Count == 0: Stop the process. Display a message telling the user they must add instructors next. Redirect the user specifically to the "Instructors" view (the existing route for the Instructors sidebar item).
+
+IF Count > 0: Proceed to Check C.
+
+Check C: Classroom Data Verification
+
+Query the database to see if the current user has added any "Classrooms" (Rooms/Labs).
+
+IF Count == 0: Stop the process. Display a message telling the user they must add classrooms. Redirect the user specifically to the "Classrooms" view (the existing route for the Classrooms sidebar item).
+
+IF Count > 0: Validation Complete. Proceed to the Wizard.
+
+THE WIZARD REDIRECTION
+
+Only if ALL checks (A, B, and C) pass, redirect the user to the "Timetable Creation Wizard" page.
+
+THE 4-STEP WIZARD UI
+Create a multi-step form interface (Wizard) that acts as the final data collection point before generation. The data entered here should be stored in a temporary state until the final step.
+
+Step 1: Configuration
+
+Allow user to input School Start Time, Duration of one period, and Total periods per day.
+
+Allow user to define "Breaks" (e.g., Lunch after period 4).
+
+Step 2: Layout & Constraints
+
+Allow user to select Working Days (e.g., Mon-Fri or Mon-Sat).
+
+Allow user to mark specific "Half-days".
+
+Allow setting of basic constraints (e.g., "Teacher X unavailable on Tuesdays").
+
+Step 3: Class & Subject Mapping
+
+This is the crucial step. Provide a UI where the user maps the existing data (checked in phase 1).
+
+User selects a Class/Section.
+
+User assigns specific Subjects to that Class.
+
+User assigns specific Teachers to those Subjects.
+
+User assigns a Room to that interaction.
+
+Step 4: Review & Generate
+
+Display a summary of all configurations and mappings.
+
+Provide a "GENERATE" button.
+
+THE GENERATION TRIGGER
+
+When the "Generate" button is clicked in Step 4:
+
+Collect all data from the Wizard steps.
+
+Package this data along with the Course, Instructor, and Classroom IDs from the database.
+
+Send this payload to the backend to trigger the AI Timetable Generation Algorithm.

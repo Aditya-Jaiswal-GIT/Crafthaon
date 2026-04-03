@@ -1,7 +1,7 @@
 import React from 'react';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
-import { FileDown, FileText, PieChart, Download } from 'lucide-react';
+import { FileDown, PieChart, Download } from 'lucide-react';
 
 const ReportsPage: React.FC = () => {
   const reports = [
@@ -14,8 +14,8 @@ const ReportsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-primary-navy">Institutional Reports</h1>
-          <p className="text-neutral-gray-700">Generate, download, and analyze institutional and academic performance data.</p>
+          <h1 className="text-2xl font-bold text-md-on-background">Institutional Reports</h1>
+          <p className="text-md-on-surface-variant">Generate, download, and analyze institutional and academic performance data.</p>
         </div>
         <Button className="mt-4 md:mt-0">
           <PieChart size={18} className="mr-2" />
@@ -43,8 +43,8 @@ const ReportsPage: React.FC = () => {
 
         <Card title="Latest Generated" className="lg:col-span-2">
            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left text-neutral-gray-700">
-                 <thead className="text-xs text-primary-navy uppercase bg-neutral-gray-50 border-b border-neutral-gray-100">
+              <table className="w-full text-sm text-left text-md-on-surface-variant">
+                 <thead className="text-xs text-md-on-background uppercase bg-md-surface-container border-b border-md-surface-variant">
                     <tr>
                        <th className="px-4 py-3">Report Name</th>
                        <th className="px-4 py-3">Type</th>
@@ -54,14 +54,14 @@ const ReportsPage: React.FC = () => {
                  </thead>
                  <tbody>
                     {reports.map((report) => (
-                       <tr key={report.name} className="border-b border-neutral-gray-100 hover:bg-neutral-gray-50 transition-colors">
-                          <td className="px-4 py-3 font-medium text-primary-navy">{report.name}</td>
+                       <tr key={report.name} className="border-b border-md-surface-variant hover:bg-neutral-gray-50 transition-colors">
+                          <td className="px-4 py-3 font-medium text-md-on-background">{report.name}</td>
                           <td className="px-4 py-3 text-xs">
-                             <span className="px-2 py-1 bg-blue-100 text-primary-blue rounded-full">{report.type}</span>
+                             <span className="px-2 py-1 bg-blue-500/20 text-md-primary rounded-full">{report.type}</span>
                           </td>
                           <td className="px-4 py-3 text-xs">{report.date}</td>
                           <td className="px-4 py-3 text-right">
-                             <button className="text-primary-blue hover:text-primary-navy">
+                             <button className="text-md-primary hover:text-primary-navy">
                                 <Download size={18} />
                              </button>
                           </td>

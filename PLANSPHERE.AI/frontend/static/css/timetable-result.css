@@ -1,0 +1,50 @@
+/* Custom Styles for Timetable Result */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+.font-outfit {
+    font-family: 'Outfit', sans-serif;
+}
+
+/* Table Styling */
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+th {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    z-index: 10;
+}
+
+/* Card Animations */
+.class-card {
+    animation: fadeIn 0.5s ease-out forwards;
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+@keyframes fadeIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Print Styles */
+@media print {
+    header, button {
+        display: none !important;
+    }
+    body {
+        background: white;
+    }
+    .shadow-xl {
+        box-shadow: none !important;
+    }
+    #timetable-grid {
+        padding: 0 !important;
+    }
+}

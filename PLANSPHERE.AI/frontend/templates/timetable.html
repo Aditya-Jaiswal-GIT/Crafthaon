@@ -1,0 +1,154 @@
+<!-- Generated Timetable View Page -->
+<div class="max-w-7xl mx-auto">
+    <!-- Loading State -->
+    <div id="loading-state" class="flex items-center justify-center py-20">
+        <div class="text-center">
+            <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
+            <p class="text-gray-600">Loading your timetable...</p>
+        </div>
+    </div>
+
+    <!-- Error State -->
+    <div id="error-state" class="hidden">
+        <div class="bg-red-50 border border-red-200 rounded-lg p-6 mb-6">
+            <div class="flex items-start gap-3">
+                <span class="material-symbols-outlined text-red-600 text-2xl">error</span>
+                <div>
+                    <h3 class="text-red-900 font-semibold mb-1">Error Loading Timetable</h3>
+                    <p class="text-red-700 text-sm" id="error-message">Unable to load timetable data.</p>
+                </div>
+            </div>
+            <div class="mt-4 flex gap-3">
+                <button onclick="window.location.reload()"
+                    class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 text-sm font-medium">
+                    Try Again
+                </button>
+                <a href="#dashboard"
+                    class="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 text-sm font-medium">
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content" class="hidden">
+        <!-- Header Section -->
+        <div class="flex flex-col gap-4 mb-8">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <h2 class="text-gray-900 text-3xl font-bold leading-tight tracking-tight" id="timetable-title">
+                        Generated Timetable</h2>
+                    <p class="text-gray-500 text-base font-normal leading-normal mt-1" id="timetable-subtitle">Your
+                        weekly schedule is ready.</p>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="shareTimetable()"
+                        class="flex items-center justify-center h-10 px-4 rounded-md bg-white border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-100 transition-colors">
+                        <span class="material-symbols-outlined mr-2 text-lg">share</span>
+                        Share
+                    </button>
+                    <div class="relative download-dropdown">
+                        <button onclick="toggleDownloadMenu()"
+                            class="flex items-center justify-center h-10 px-4 rounded-md bg-white border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-100 transition-colors">
+                            <span class="material-symbols-outlined mr-2 text-lg">download</span>
+                            Download
+                        </button>
+                        <div id="download-menu"
+                            class="absolute top-full right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-10 hidden">
+                            <a onclick="downloadTimetable('pdf')"
+                                class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">Download
+                                as PDF</a>
+                            <a onclick="downloadTimetable('csv')"
+                                class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">Download
+                                as CSV</a>
+                            <a onclick="downloadTimetable('png')"
+                                class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer">Download
+                                as PNG</a>
+                        </div>
+                    </div>
+                    <a href="#timetable-setup" id="edit-link"
+                        class="flex items-center justify-center h-10 px-4 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors">
+                        <span class="material-symbols-outlined mr-2 text-lg">edit</span>
+                        Edit Schedule
+                    </a>
+                    <a href="#dashboard"
+                        class="flex items-center justify-center h-10 px-4 rounded-md bg-gray-600 text-white text-sm font-medium hover:bg-gray-700 transition-colors">
+                        <span class="material-symbols-outlined mr-2 text-lg">arrow_back</span>
+                        Back
+                    </a>
+                </div>
+            </div>
+
+            <!-- Class/Section Selector -->
+            <div class="bg-white rounded-lg border border-gray-200 p-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="class-selector" class="block text-sm font-medium text-gray-700 mb-2">
+                            <span class="material-symbols-outlined text-sm align-middle mr-1">school</span>
+                            View Timetable For:
+                        </label>
+                        <select id="class-selector"
+                            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
+                            <option value="">Loading classes...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <span class="material-symbols-outlined text-sm align-middle mr-1">info</span>
+                            Total Periods:
+                        </label>
+                        <div class="text-lg font-semibold text-gray-900" id="total-periods">-</div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <span class="material-symbols-outlined text-sm align-middle mr-1">schedule</span>
+                            Working Days:
+                        </label>
+                        <div class="text-lg font-semibold text-gray-900" id="working-days">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timetable Grid -->
+        <div class="w-full overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-lg">
+            <table class="w-full min-w-[900px]" id="timetable-table">
+                <thead id="timetable-head" class="bg-gradient-to-r from-blue-50 to-purple-50">
+                    <!-- Headers will be generated here -->
+                </thead>
+                <tbody id="timetable-body" class="divide-y divide-gray-200">
+                    <!-- Timetable rows will be generated here -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Legend -->
+        <div class="mt-6 bg-white rounded-lg border border-gray-200 p-4">
+            <h3 class="text-sm font-semibold text-gray-700 mb-3">
+                <span class="material-symbols-outlined text-sm align-middle mr-1">palette</span>
+                Legend
+            </h3>
+            <div class="flex flex-wrap gap-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded bg-blue-100 border-2 border-blue-300"></div>
+                    <span class="text-sm text-gray-600">Theory Class</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded bg-green-100 border-2 border-green-300"></div>
+                    <span class="text-sm text-gray-600">Lab Session</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded bg-yellow-100 border-2 border-yellow-300"></div>
+                    <span class="text-sm text-gray-600">Break</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded bg-gray-100 border border-gray-300"></div>
+                    <span class="text-sm text-gray-600">Free Period</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script is loaded dynamically by app.js -->

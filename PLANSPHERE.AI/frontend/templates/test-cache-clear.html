@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clear Cache & Test - PlanSphere</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f7fa;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #2B6FF2;
+            margin-bottom: 10px;
+        }
+
+        .step {
+            background: #f0f4ff;
+            border-left: 4px solid #2B6FF2;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+
+        .step strong {
+            color: #2B6FF2;
+        }
+
+        button {
+            background: linear-gradient(135deg, #2B6FF2, #1e4ba8);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(43, 111, 242, 0.3);
+        }
+
+        .success {
+            background: #10b981;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .info {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+
+        code {
+            background: #e5e7eb;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>🔧 Cache Clear & Test Instructions</h1>
+        <p>Follow these steps to clear browser cache and test the timetable generation:</p>
+
+        <div class="step">
+            <strong>Step 1:</strong> Clear Browser Cache
+            <ul>
+                <li><strong>Windows:</strong> Press <code>Ctrl + Shift + Delete</code></li>
+                <li><strong>Mac:</strong> Press <code>Cmd + Shift + Delete</code></li>
+                <li>Select "Cached images and files"</li>
+                <li>Click "Clear data"</li>
+            </ul>
+        </div>
+
+        <div class="step">
+            <strong>Step 2:</strong> Hard Reload the Page
+            <ul>
+                <li><strong>Windows:</strong> Press <code>Ctrl + F5</code> or <code>Ctrl + Shift + R</code></li>
+                <li><strong>Mac:</strong> Press <code>Cmd + Shift + R</code></li>
+            </ul>
+        </div>
+
+        <div class="step">
+            <strong>Step 3:</strong> Open Developer Console
+            <ul>
+                <li>Press <code>F12</code> or right-click and select "Inspect"</li>
+                <li>Go to the "Console" tab</li>
+                <li>Keep it open while testing</li>
+            </ul>
+        </div>
+
+        <div class="step">
+            <strong>Step 4:</strong> Test the Wizard
+            <ol>
+                <li>Click the button below to go to dashboard</li>
+                <li>Click "Create New Timetable"</li>
+                <li>Complete all 4 steps of the wizard</li>
+                <li>Click "Generate Timetable" in Step 4</li>
+                <li>Watch the console for debug messages starting with <code>[Wizard]</code></li>
+            </ol>
+        </div>
+
+        <div class="info">
+            <strong>⚠️ What to Look For:</strong>
+            <br><br>
+            In the console, you should see:
+            <ul>
+                <li><code>[Wizard] ========== GENERATE TIMETABLE CALLED ==========</code></li>
+                <li><code>[Wizard] Timetable ID: [some number]</code></li>
+                <li><code>[Wizard] Will redirect to: #timetable-[id]</code></li>
+                <li><code>[Wizard] Redirecting NOW to: #timetable-[id]</code></li>
+            </ul>
+        </div>
+
+        <div class="success" style="display:none;" id="success-msg">
+            ✅ If you see the timetable view page after clicking "Generate Timetable", the fix is working!
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <button onclick="window.location.href='/common_layout.html#dashboard'">
+                🏠 Go to Dashboard
+            </button>
+            <button onclick="localStorage.clear(); alert('LocalStorage cleared!')">
+                🗑️ Clear LocalStorage
+            </button>
+            <button onclick="window.location.reload(true)">
+                🔄 Hard Reload This Page
+            </button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>📋 Expected Flow</h2>
+        <ol>
+            <li>Go to Dashboard</li>
+            <li>Click "Create New Timetable" → Creates timetable with ID (e.g., ID = 5)</li>
+            <li>Complete Step 1: Structure (select days, periods, breaks)</li>
+            <li>Complete Step 2: Timings (set times)</li>
+            <li>Complete Step 3: Core Data (add subjects, teachers, etc.)</li>
+            <li>Reach Step 4: Review & click "Generate Timetable"</li>
+            <li><strong>EXPECTED:</strong> Should redirect to <code>#timetable-5</code> (showing the timetable view)
+            </li>
+            <li><strong>WRONG:</strong> If it goes to <code>#dashboard</code>, the cache wasn't cleared properly</li>
+        </ol>
+    </div>
+
+    <div class="card">
+        <h2>🐛 Troubleshooting</h2>
+
+        <h3>Problem: Still redirecting to dashboard</h3>
+        <ul>
+            <li>Open DevTools (F12) → Network tab</li>
+            <li>Check "Disable cache" checkbox</li>
+            <li>Reload the page with <code>Ctrl + Shift + R</code></li>
+            <li>Verify that <code>timetable-setup.js?v=2.0</code> is being loaded (not the old version)</li>
+        </ul>
+
+        <h3>Problem: Console shows errors</h3>
+        <ul>
+            <li>Copy the error message</li>
+            <li>Check if <code>timetableId</code> is undefined</li>
+            <li>Ensure you clicked "Create New Timetable" from dashboard</li>
+        </ul>
+
+        <h3>Problem: Nothing happens when clicking button</h3>
+        <ul>
+            <li>Check console for <code>[Wizard]</code> messages</li>
+            <li>Verify the button click is being registered</li>
+            <li>Make sure you're in Step 4 of the wizard</li>
+        </ul>
+    </div>
+
+    <div class="card" style="background: #e0f2fe; border: 2px solid #0369a1;">
+        <h2 style="color: #0369a1;">✨ Version Information</h2>
+        <p><strong>Last Updated:</strong> 2025-11-25 15:16 IST</p>
+        <p><strong>Version:</strong> 2.0 (Cache-busting enabled)</p>
+        <p><strong>Changes Made:</strong></p>
+        <ul>
+            <li>Added extensive debugging to <code>generateTimetable()</code> function</li>
+            <li>Changed redirect from <code>#dashboard</code> to <code>#timetable-{id}</code></li>
+            <li>Added version parameter <code>?v=2.0</code> to force cache refresh</li>
+            <li>Improved error handling and logging</li>
+        </ul>
+    </div>
+</body>
+
+</html>

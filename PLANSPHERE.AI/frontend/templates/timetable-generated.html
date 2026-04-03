@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timetable Generated - PlanSphere.ai</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Generation Progress Card */
+        .generation-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .generation-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .generation-header h1 {
+            font-size: 2.5rem;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .generation-header p {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .status-badge.generating {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Progress Visualization */
+        .algorithm-progress {
+            margin: 30px 0;
+        }
+
+        .algorithm-step {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border-left: 4px solid #cbd5e0;
+            transition: all 0.3s ease;
+        }
+
+        .algorithm-step.active {
+            border-left-color: #667eea;
+            background: #edf2f7;
+        }
+
+        .algorithm-step.completed {
+            border-left-color: #48bb78;
+            background: #f0fff4;
+        }
+
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.2rem;
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .algorithm-step.active .step-icon {
+            background: #667eea;
+            color: white;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .algorithm-step.completed .step-icon {
+            background: #48bb78;
+            color: white;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .step-info h3 {
+            font-size: 1.1rem;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .step-info p {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        /* Timetable Grid */
+        .timetable-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+        }
+
+        .timetable-section.show {
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .timetable-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .timetable-header h2 {
+            font-size: 1.8rem;
+            color: #2d3748;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        /* Timetable Table */
+        .timetable-grid {
+            overflow-x: auto;
+        }
+
+        .timetable-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .timetable-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: 600;
+            border: 1px solid #5568d3;
+        }
+
+        .timetable-table td {
+            padding: 12px 10px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+
+        .timetable-table tr:nth-child(even) {
+            background: #f7fafc;
+        }
+
+        .time-cell {
+            background: #edf2f7;
+            font-weight: 600;
+            color: #4a5568;
+            width: 100px;
+        }
+
+        .class-slot {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .class-slot .subject {
+            font-weight: 700;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+        }
+
+        .class-slot .code {
+            font-size: 0.75rem;
+            opacity: 0.9;
+            margin-bottom: 6px;
+        }
+
+        .class-slot .teacher {
+            font-size: 0.8rem;
+            opacity: 0.95;
+            margin-bottom: 4px;
+        }
+
+        .class-slot .room {
+            font-size: 0.75rem;
+            opacity: 0.85;
+        }
+
+        .class-slot.theory {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+        }
+
+        .class-slot.lab {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .class-slot.practical {
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+        }
+
+        .empty-slot {
+            color: #a0aec0;
+            font-style: italic;
+            padding: 30px 10px;
+        }
+
+        /* Loading Animation */
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Success Checkmark */
+        .success-checkmark {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            display: block;
+            stroke-width: 2;
+            stroke: #48bb78;
+            stroke-miterlimit: 10;
+            box-shadow: inset 0px 0px 0px #48bb78;
+            animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+        }
+
+        .success-checkmark .checkmark-circle {
+            stroke-dasharray: 166;
+            stroke-dashoffset: 166;
+            stroke-width: 2;
+            stroke-miterlimit: 10;
+            stroke: #48bb78;
+            fill: none;
+            animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+        }
+
+        .success-checkmark .checkmark-check {
+            transform-origin: 50% 50%;
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+        }
+
+        @keyframes stroke {
+            100% {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        @keyframes scale {
+            0%, 100% {
+                transform: none;
+            }
+            50% {
+                transform: scale3d(1.1, 1.1, 1);
+            }
+        }
+
+        @keyframes fill {
+            100% {
+                box-shadow: inset 0px 0px 0px 30px #48bb78;
+            }
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 12px;
+            color: white;
+            text-align: center;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Generation Progress Card -->
+        <div class="generation-card">
+            <div class="generation-header">
+                <h1>🎓 Timetable Generation</h1>
+                <p id="status-text">Initializing algorithm...</p>
+                <div class="status-badge generating" id="status-badge">GENERATING</div>
+            </div>
+
+            <!-- Success Checkmark (hidden initially) -->
+            <svg class="success-checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" style="display: none;" id="success-check">
+                <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+                <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+            </svg>
+
+            <!-- Algorithm Progress Steps -->
+            <div class="algorithm-progress" id="progress-steps">
+                <div class="algorithm-step" id="step-1">
+                    <div class="step-icon">🔍</div>
+                    <div class="step-info">
+                        <h3>Gathering Context</h3>
+                        <p>Loading courses, instructors, and classrooms</p>
+                    </div>
+                </div>
+                <div class="algorithm-step" id="step-2">
+                    <div class="step-icon">🧬</div>
+                    <div class="step-info">
+                        <h3>Running Genetic Algorithm</h3>
+                        <p>Evolving optimal schedule (50 populations, 100 generations)</p>
+                    </div>
+                </div>
+                <div class="algorithm-step" id="step-3">
+                    <div class="step-icon">⚖️</div>
+                    <div class="step-info">
+                        <h3>Checking Constraints</h3>
+                        <p>Ensuring no conflicts, balanced distribution</p>
+                    </div>
+                </div>
+                <div class="algorithm-step" id="step-4">
+                    <div class="step-icon">✅</div>
+                    <div class="step-info">
+                        <h3>Finalizing Schedule</h3>
+                        <p>Saving to database</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="spinner" id="spinner"></div>
+        </div>
+
+        <!-- Timetable Display Section (hidden initially) -->
+        <div class="timetable-section" id="timetable-section">
+            <div class="timetable-header">
+                <h2>📅 Your Generated Timetable</h2>
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="window.print()">🖨️ Print</button>
+                    <button class="btn btn-primary" onclick="downloadPDF()">📥 Download PDF</button>
+                    <button class="btn btn-primary" onclick="goToDashboard()">🏠 Dashboard</button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="stats-grid" style="display: none;">
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-days">0</div>
+                    <div class="stat-label">Days</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-periods">0</div>
+                    <div class="stat-label">Total Periods</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-classes">0</div>
+                    <div class="stat-label">Classes Scheduled</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">⚡</div>
+                    <div class="stat-label">Algorithm Generated</div>
+                </div>
+            </div>
+
+            <!-- Timetable Grid -->
+            <div class="timetable-grid">
+                <table class="timetable-table" id="timetable-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <!-- Days will be inserted here -->
+                        </tr>
+                    </thead>
+                    <tbody id="timetable-body">
+                        <!-- Timetable rows will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/timetable-generated.js"></script>
+</body>
+</html>
