@@ -1,0 +1,286 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────── CONSTANTS (SQLite Emulation) ───────────────────
+// Role: SUPER_ADMIN, SCHOOL_ADMIN, TEACHER, STUDENT
+// AttendanceStatus: PRESENT, ABSENT, LATE, EXCUSED
+// UserStatus: ACTIVE, INACTIVE, SUSPENDED
+
+// ─────────────────── SCHOOL (TENANT) ───────────────────
+
+model School {
+  id          String    @id @default(cuid())
+  name        String
+  code        String    @unique  // e.g. "DELHI_PUBLIC_001"
+  address     String?
+  phone       String?
+  email       String?
+  logoUrl     String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  users       User[]
+  classes     Class[]
+  subjects    Subject[]
+  departments Department[]
+}
+
+// ─────────────────── USER (Unified auth table) ───────────────────
+
+model User {
+  id            String     @id @default(cuid())
+  email         String     @unique
+  passwordHash  String
+  role          String
+  firstName     String?
+  lastName      String?
+  status        String @default("ACTIVE")
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  schoolId      String
+  school        School     @relation(fields: [schoolId], references: [id])
+
+  // Role-specific profiles (one of these will be set)
+  teacherProfile Teacher?
+  studentProfile Student?
+
+  // Auth
+  refreshTokens  RefreshToken[]
+  passwordResets PasswordReset[]
+
+  // Actions
+  attendanceMarked Attendance[] @relation("MarkedBy")
+  gradesGiven      Grade[]      @relation("GradedBy")
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model PasswordReset {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// ─────────────────── DEPARTMENT ───────────────────
+
+model Department {
+  id       String  @id @default(cuid())
+  name     String
+  schoolId String
+  school   School  @relation(fields: [schoolId], references: [id])
+
+  teachers Teacher[]
+  subjects Subject[]
+}
+
+// ─────────────────── TEACHER ───────────────────
+
+model Teacher {
+  id           String    @id @default(cuid())
+  firstName    String
+  lastName     String
+  phone        String?
+  address      String?
+  hireDate     DateTime?
+  qualifications String?
+
+  userId       String    @unique
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  classes      Class[]
+  subjects     TeacherSubject[]
+  timetableSlots TimetableSlot[]
+}
+
+// ─────────────────── CLASS ───────────────────
+
+model Class {
+  id         String   @id @default(cuid())
+  name       String   // e.g. "10-A"
+  gradeLevel String   // e.g. "Grade 10"
+  section    String   // e.g. "A"
+  year       Int      // academic year e.g. 2026
+
+  schoolId   String
+  school     School   @relation(fields: [schoolId], references: [id])
+
+  teacherId  String?  // Class teacher
+  teacher    Teacher? @relation(fields: [teacherId], references: [id])
+
+  students   Student[]
+  attendance Attendance[]
+  grades     Grade[]
+  timetables Timetable[]
+}
+
+// ─────────────────── STUDENT ───────────────────
+
+model Student {
+  id              String    @id @default(cuid())
+  firstName       String
+  lastName        String
+  dateOfBirth     DateTime?
+  gender          String?
+  phone           String?
+  address         String?
+  enrollmentDate  DateTime  @default(now())
+  parentContact   String?
+  emergencyContact String?
+  rollNumber      String?
+
+  userId    String    @unique
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  classId   String?
+  class     Class?    @relation(fields: [classId], references: [id])
+
+  attendance Attendance[]
+  grades     Grade[]
+  feeRecords FeeRecord[]
+}
+
+// ─────────────────── SUBJECT ───────────────────
+
+model Subject {
+  id           String  @id @default(cuid())
+  name         String
+  code         String
+  credits      Float   @default(3)
+  maxMarks     Float   @default(100)
+
+  schoolId     String
+  school       School  @relation(fields: [schoolId], references: [id])
+
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  teachers     TeacherSubject[]
+  grades       Grade[]
+  timetableSlots TimetableSlot[]
+}
+
+model TeacherSubject {
+  teacherId String
+  subjectId String
+  teacher   Teacher @relation(fields: [teacherId], references: [id])
+  subject   Subject @relation(fields: [subjectId], references: [id])
+
+  @@id([teacherId, subjectId])
+}
+
+// ─────────────────── ATTENDANCE ───────────────────
+
+model Attendance {
+  id        String           @id @default(cuid())
+  date      DateTime
+  status    String
+  notes     String?
+  createdAt DateTime         @default(now())
+
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id])
+
+  classId   String
+  class     Class   @relation(fields: [classId], references: [id])
+
+  markedById String
+  markedBy   User   @relation("MarkedBy", fields: [markedById], references: [id])
+
+  @@unique([studentId, classId, date])  // One record per student per class per day
+}
+
+// ─────────────────── GRADE ───────────────────
+
+model Grade {
+  id           String      @id @default(cuid())
+  marksObtained Float
+  maxMarks     Float
+  gradeLetter  String?
+  term         String      // e.g. "Term 1", "Mid-Sem", "Final"
+  academicYear Int
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id])
+
+  subjectId  String
+  subject    Subject  @relation(fields: [subjectId], references: [id])
+
+  classId    String
+  class      Class    @relation(fields: [classId], references: [id])
+
+  gradedById String
+  gradedBy   User     @relation("GradedBy", fields: [gradedById], references: [id])
+
+  @@unique([studentId, subjectId, term, academicYear])
+}
+
+// ─────────────────── FEES ───────────────────
+
+model FeeRecord {
+  id           String   @id @default(cuid())
+  studentId    String
+  student      Student  @relation(fields: [studentId], references: [id])
+  amount       Float
+  paidAmount   Float    @default(0)
+  dueDate      DateTime
+  paidDate     DateTime?
+  status       String   @default("PENDING")  // PENDING, PARTIAL, PAID, OVERDUE
+  term         String
+  academicYear Int
+  description  String?
+  receiptUrl   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// ─────────────────── TIMETABLE ───────────────────
+
+model Timetable {
+  id           String          @id @default(cuid())
+  classId      String
+  class        Class           @relation(fields: [classId], references: [id])
+  academicYear Int
+  term         String
+  isActive     Boolean         @default(false)
+  slots        TimetableSlot[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+model TimetableSlot {
+  id          String    @id @default(cuid())
+  timetableId String
+  timetable   Timetable @relation(fields: [timetableId], references: [id], onDelete: Cascade)
+  dayOfWeek   Int       // 1=Mon ... 6=Sat
+  startTime   String    // "09:00"
+  endTime     String    // "10:00"
+  subjectId   String
+  subject     Subject   @relation(fields: [subjectId], references: [id])
+  teacherId   String
+  teacher     Teacher   @relation(fields: [teacherId], references: [id])
+  roomNumber  String?
+  isExtraClass Boolean  @default(false)
+}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Report Card</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 32px; color: #10233f; }
+    .header { border-bottom: 3px solid #1b3a5f; padding-bottom: 16px; margin-bottom: 24px; }
+    .title { font-size: 28px; font-weight: 700; }
+    .sub { color: #4a5568; margin-top: 6px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .card { background: #f7fafc; padding: 14px; border: 1px solid #d9e2ec; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+    th, td { border: 1px solid #d9e2ec; padding: 10px; text-align: left; }
+    th { background: #edf2f7; }
+    .footer { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+    .signature { margin-top: 56px; border-top: 1px solid #a0aec0; padding-top: 8px; width: 220px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title">{{SCHOOL_NAME}}</div>
+    <div class="sub">Academic Report Card | {{TERM}} | {{ACADEMIC_YEAR}}</div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div><strong>Student:</strong> {{STUDENT_NAME}}</div>
+      <div><strong>Roll Number:</strong> {{ROLL_NUMBER}}</div>
+      <div><strong>Class:</strong> {{CLASS_NAME}}</div>
+    </div>
+    <div class="card">
+      <div><strong>CGPA:</strong> {{CGPA}}</div>
+      <div><strong>Attendance:</strong> {{ATT_PRESENT}} / {{ATT_TOTAL}}</div>
+      <div><strong>Attendance %:</strong> {{ATT_PERCENT}}%</div>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Subject</th>
+        <th>Marks</th>
+        <th>Max Marks</th>
+        <th>Grade</th>
+        <th>Credits</th>
+      </tr>
+    </thead>
+    <tbody>{{GRADE_ROWS}}</tbody>
+  </table>
+  <div class="footer">
+    <div></div>
+    <div class="signature">Class Teacher Signature</div>
+  </div>
+</body>
+</html>

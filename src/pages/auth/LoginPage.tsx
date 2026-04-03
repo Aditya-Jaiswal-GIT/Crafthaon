@@ -4,36 +4,42 @@ import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Input from '../../components/ui/Input';
 import { ShieldCheck, Mail, Lock } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     
     try {
-      // PlanSphere AI Login (Real Backend)
-      const psApi = await import('../../services/planSphereApi');
-      try {
-        const response = await psApi.login(email, password);
-        psApi.setToken(response.access_token);
-        console.log('PlanSphere login successful');
-      } catch (err) {
-        console.error('PlanSphere login failed (continuing to main dashboard):', err);
+      const data = await login({ email, password });
+      if (data.success) {
+        const user = data.data.user;
+        // Post-login redirect by role:
+        // TEACHER / SCHOOL_ADMIN → /teacher/dashboard
+        // STUDENT → /student/dashboard
+        // SUPER_ADMIN → /dashboard
+        if (user.role === 'TEACHER' || user.role === 'SCHOOL_ADMIN') {
+          navigate('/teacher/dashboard');
+        } else if (user.role === 'STUDENT') {
+          navigate('/student/dashboard');
+        } else {
+          navigate('/dashboard');
+        }
+      } else {
+        alert(data.error?.message || 'Login failed');
       }
-
-      // Main SAAS Dashboard Login (Simulated Institutional Auth)
-      setTimeout(() => {
-        setLoading(false);
-        navigate('/dashboard');
-      }, 500);
-    } catch (error) {
-      setLoading(false);
+    } catch (error: any) {
       console.error('Login error:', error);
+      alert(error.response?.data?.error?.message || 'Unauthorized');
+    } finally {
+      setLoading(false);
     }
   };
 

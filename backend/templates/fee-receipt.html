@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Fee Receipt</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    h1 { text-align: center; color: #333; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #aaa; padding: 10px; text-align: left; }
+    th { background: #f5f5f5; width: 30%; }
+    .header { text-align: center; margin-bottom: 30px; }
+    .status { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>{{SCHOOL_NAME}}</h1>
+    <h2>Fee Receipt</h2>
+  </div>
+  <table>
+    <tr><th>Receipt No / Fee ID</th><td>{{FEE_ID}}</td></tr>
+    <tr><th>Student Name</th><td>{{STUDENT_NAME}}</td></tr>
+    <tr><th>Roll Number</th><td>{{ROLL_NUMBER}}</td></tr>
+    <tr><th>Class</th><td>{{CLASS_NAME}}</td></tr>
+    <tr><th>Academic Year</th><td>{{ACADEMIC_YEAR}}</td></tr>
+    <tr><th>Term</th><td>{{TERM}}</td></tr>
+    <tr><th>Description</th><td>{{DESCRIPTION}}</td></tr>
+    <tr><th>Total Amount</th><td>{{AMOUNT}}</td></tr>
+    <tr><th>Paid Amount</th><td>{{PAID_AMOUNT}}</td></tr>
+    <tr><th>Due Date</th><td>{{DUE_DATE}}</td></tr>
+    <tr><th>Payment Date</th><td>{{PAID_DATE}}</td></tr>
+    <tr><th>Status</th><td class="status">{{STATUS}}</td></tr>
+  </table>
+</body>
+</html>
