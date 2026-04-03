@@ -1,6 +1,22 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import prisma from '../config/prisma.js';
+import fs from 'fs';
+import path from 'path';
+
+interface TranscriptUploadRequest extends Request {
+  file?: Express.Multer.File;
+}
+
+const transcriptRoot = path.resolve(process.cwd(), 'uploads', 'transcripts');
+
+const ensureStudentTranscriptDir = (studentId: string) => {
+  const dir = path.join(transcriptRoot, studentId);
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+};
+
+const sanitizeFileName = (fileName: string) => path.basename(fileName).replace(/[^a-zA-Z0-9._-]/g, '_');
 
 // --- STUDENT CONTROLLERS ---
 
@@ -44,6 +60,79 @@ export const getStudentById = async (req: Request, res: Response) => {
     } else {
       res.status(404).json({ message: 'Student not found' });
     }
+  } catch (error: any) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// GET /api/students/:id/profile
+// Returns student details, attendance history, grade summary, and subject performance chart data.
+export const getStudentProfile = async (req: Request, res: Response) => {
+  try {
+    const studentId = String(req.params.id || '').trim();
+    const student = await prisma.student.findUnique({
+      where: { id: studentId },
+      include: {
+        user: { select: { name: true, email: true, role: true, institutionId: true } },
+        class: { select: { id: true, name: true } },
+      },
+    });
+
+    if (!student) {
+      return res.status(404).json({ message: 'Student not found' });
+    }
+
+    const attendances = await prisma.attendance.findMany({
+      where: { studentId },
+      include: { class: { select: { id: true, name: true } } },
+      orderBy: { date: 'desc' },
+      take: 120,
+    });
+
+    const grades = await prisma.grade.findMany({
+      where: { studentId },
+      include: { class: { select: { id: true, name: true } } },
+      orderBy: [{ createdAt: 'desc' }, { subject: 'asc' }],
+    });
+
+    const presentOrLate = attendances.filter((item) => item.status === 'PRESENT' || item.status === 'LATE').length;
+    const attendanceRate = attendances.length > 0 ? Number(((presentOrLate / attendances.length) * 100).toFixed(2)) : 0;
+
+    const avgPercentage = grades.length > 0
+      ? Number((grades.reduce((acc, item) => acc + item.score, 0) / grades.length).toFixed(2))
+      : 0;
+    const gpa = Number(Math.min(4, (avgPercentage / 100) * 4).toFixed(2));
+
+    const subjectMap = new Map<string, { sum: number; count: number }>();
+    grades.forEach((grade) => {
+      const current = subjectMap.get(grade.subject) || { sum: 0, count: 0 };
+      current.sum += grade.score;
+      current.count += 1;
+      subjectMap.set(grade.subject, current);
+    });
+
+    const subjectPerformance = Array.from(subjectMap.entries())
+      .map(([subject, value]) => ({
+        subject,
+        averageScore: Number((value.sum / value.count).toFixed(2)),
+      }))
+      .sort((a, b) => a.subject.localeCompare(b.subject));
+
+    res.json({
+      student,
+      attendance: {
+        rate: attendanceRate,
+        totalRecords: attendances.length,
+        history: attendances,
+      },
+      performance: {
+        averagePercentage: avgPercentage,
+        gpa,
+        totalGrades: grades.length,
+        grades,
+        subjectPerformance,
+      },
+    });
   } catch (error: any) {
     res.status(500).json({ message: error.message });
   }
@@ -163,6 +252,97 @@ export const deleteStudent = async (req: Request, res: Response) => {
     });
 
     res.json({ message: 'Student removed successfully' });
+  } catch (error: any) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// POST /api/students/:id/transcripts
+// Upload transcript document for a student
+export const uploadStudentTranscript = async (req: TranscriptUploadRequest, res: Response) => {
+  try {
+    const studentId = String(req.params.id || '').trim();
+    const student = await prisma.student.findUnique({ where: { id: studentId } });
+    if (!student) {
+      return res.status(404).json({ message: 'Student not found' });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({ message: 'No transcript file uploaded' });
+    }
+
+    const dir = ensureStudentTranscriptDir(studentId);
+    const safeName = `${Date.now()}_${sanitizeFileName(req.file.originalname)}`;
+    const filePath = path.join(dir, safeName);
+
+    fs.writeFileSync(filePath, req.file.buffer);
+
+    res.status(201).json({
+      message: 'Transcript uploaded successfully',
+      file: {
+        name: safeName,
+        originalName: req.file.originalname,
+        size: req.file.size,
+        uploadedAt: new Date().toISOString(),
+      },
+    });
+  } catch (error: any) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// GET /api/students/:id/transcripts
+// List transcript documents for a student
+export const listStudentTranscripts = async (req: Request, res: Response) => {
+  try {
+    const studentId = String(req.params.id || '').trim();
+    const student = await prisma.student.findUnique({ where: { id: studentId } });
+    if (!student) {
+      return res.status(404).json({ message: 'Student not found' });
+    }
+
+    const dir = ensureStudentTranscriptDir(studentId);
+    const files = fs.readdirSync(dir, { withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => {
+        const filePath = path.join(dir, entry.name);
+        const stat = fs.statSync(filePath);
+        return {
+          name: entry.name,
+          size: stat.size,
+          uploadedAt: stat.mtime.toISOString(),
+        };
+      })
+      .sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime());
+
+    res.json(files);
+  } catch (error: any) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// GET /api/students/:id/transcripts/:fileName
+// Download transcript document for a student
+export const downloadStudentTranscript = async (req: Request, res: Response) => {
+  try {
+    const studentId = String(req.params.id || '').trim();
+    const fileName = sanitizeFileName(String(req.params.fileName || ''));
+
+    const student = await prisma.student.findUnique({ where: { id: studentId } });
+    if (!student) {
+      return res.status(404).json({ message: 'Student not found' });
+    }
+
+    if (!fileName) {
+      return res.status(400).json({ message: 'Invalid file name' });
+    }
+
+    const filePath = path.join(transcriptRoot, studentId, fileName);
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ message: 'Transcript file not found' });
+    }
+
+    res.download(filePath, fileName);
   } catch (error: any) {
     res.status(500).json({ message: error.message });
   }

@@ -6,6 +6,8 @@ import studentRoutes from './routes/student.routes.js';
 import teacherRoutes from './routes/teacher.routes.js';
 import classRoutes from './routes/class.routes.js';
 import attendanceRoutes from './routes/attendance.routes.js';
+import gradeRoutes from './routes/grade.routes.js';
+import timetableRoutes from './routes/timetable.routes.js';
 
 dotenv.config();
 
@@ -21,6 +23,8 @@ app.use('/api/students', studentRoutes);
 app.use('/api/teachers', teacherRoutes);
 app.use('/api/classes', classRoutes);
 app.use('/api/attendance', attendanceRoutes);
+app.use('/api/grades', gradeRoutes);
+app.use('/api/timetable', timetableRoutes);
 
 // Root route
 app.get('/', (req: Request, res: Response) => {

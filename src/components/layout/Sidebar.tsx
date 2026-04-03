@@ -1,11 +1,15 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { 
   LayoutDashboard, 
   Users, 
   UserSquare2, 
   FileText, 
   Calendar, 
+  BookOpen,
+  LibraryBig,
+  BrainCircuit,
   Settings,
   X
 } from 'lucide-react';
@@ -16,11 +20,17 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
+  const { user } = useAuth();
+  const canManageUsersAndSubjects = user?.role === 'ADMIN' || user?.role === 'TEACHER';
+
   const navItems = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Students', path: '/students', icon: Users },
-    { name: 'Teachers', path: '/teachers', icon: UserSquare2 },
+    ...(canManageUsersAndSubjects ? [{ name: 'Teachers', path: '/teachers', icon: UserSquare2 }] : []),
     { name: 'Attendance', path: '/attendance', icon: Calendar },
+    { name: 'Grades', path: '/grades', icon: BookOpen },
+    ...(canManageUsersAndSubjects ? [{ name: 'Subjects', path: '/subjects', icon: LibraryBig }] : []),
+    { name: 'Analytics & AI', path: '/analytics-ai', icon: BrainCircuit },
     { name: 'Reports', path: '/reports', icon: FileText },
     { name: 'Settings', path: '/settings', icon: Settings },
   ];

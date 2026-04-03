@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import prisma from '../config/prisma.js';
+import { AuthRequest } from '../middleware/auth.middleware.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'secret';
 
@@ -14,6 +15,17 @@ function haversineDistance(lat1: number, lng1: number, lat2: number, lng2: numbe
     Math.sin(dLat / 2) ** 2 +
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function normalizeDate(input?: string | Date) {
+  const date = input ? new Date(input) : new Date();
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+function csvCell(value: unknown) {
+  const text = value == null ? '' : String(value);
+  return `"${text.replace(/"/g, '""')}"`;
 }
 
 // GET /api/attendance/qr/:classId
@@ -40,7 +52,7 @@ export const generateQRPayload = async (req: Request, res: Response) => {
 
 // POST /api/attendance
 // Mark attendance for a student. Validates geo-fence if class has one.
-export const markAttendance = async (req: Request, res: Response) => {
+export const markAttendance = async (req: AuthRequest, res: Response) => {
   const { qrToken, studentId, lat, lng } = req.body;
 
   try {
@@ -63,16 +75,31 @@ export const markAttendance = async (req: Request, res: Response) => {
     if (!classData) return res.status(404).json({ message: 'Class not found.' });
 
     // 3. Check student exists and is in this class
-    const student = await prisma.student.findUnique({ where: { id: studentId } });
+    const student = await prisma.student.findUnique({
+      where: { id: studentId },
+      include: { user: { select: { id: true, role: true } } },
+    });
     if (!student) return res.status(404).json({ message: 'Student not found.' });
+
+    if (student.classId !== classId) {
+      return res.status(400).json({ message: 'Student is not assigned to this class.' });
+    }
+
+    if (req.user?.role === 'STUDENT' && req.user.id !== student.userId) {
+      return res.status(403).json({ message: 'Students can only mark their own attendance.' });
+    }
 
     // 4. Geo-fence validation (only if class has geo configured)
     const cd = classData as any;
-    if (cd.geoLat && cd.geoLng) {
-      if (lat === undefined || lng === undefined) {
+    if (cd.geoLat != null && cd.geoLng != null) {
+      const parsedLat = typeof lat === 'string' ? Number(lat) : lat;
+      const parsedLng = typeof lng === 'string' ? Number(lng) : lng;
+
+      if (parsedLat === undefined || parsedLng === undefined || Number.isNaN(parsedLat) || Number.isNaN(parsedLng)) {
         return res.status(400).json({ message: 'GPS location required for this class.' });
       }
-      const distance = haversineDistance(cd.geoLat, cd.geoLng, lat, lng);
+
+      const distance = haversineDistance(cd.geoLat, cd.geoLng, parsedLat, parsedLng);
       const radius = cd.geoRadius || 100;
       if (distance > radius) {
         return res.status(403).json({
@@ -82,8 +109,11 @@ export const markAttendance = async (req: Request, res: Response) => {
     }
 
     // 5. Mark attendance (upsert to avoid duplicate entries for same day)
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = normalizeDate();
+
+    const parsedLat = typeof lat === 'string' ? Number(lat) : lat;
+    const parsedLng = typeof lng === 'string' ? Number(lng) : lng;
+    const location = parsedLat != null && parsedLng != null ? JSON.stringify({ lat: parsedLat, lng: parsedLng }) : null;
 
     const attendance = await (prisma.attendance as any).upsert({
       where: {
@@ -96,7 +126,7 @@ export const markAttendance = async (req: Request, res: Response) => {
       update: {
         status: 'PRESENT',
         markedAt: new Date(),
-        location: lat && lng ? JSON.stringify({ lat, lng }) : null,
+        location,
       },
       create: {
         studentId,
@@ -104,7 +134,7 @@ export const markAttendance = async (req: Request, res: Response) => {
         status: 'PRESENT',
         date: today,
         markedAt: new Date(),
-        location: lat && lng ? JSON.stringify({ lat, lng }) : null,
+        location,
       },
     });
 
@@ -125,11 +155,51 @@ export const bulkMarkAttendance = async (req: Request, res: Response) => {
       return res.status(400).json({ message: 'classId and records array are required.' });
     }
 
-    const attendanceDate = date ? new Date(date) : new Date();
-    attendanceDate.setHours(0, 0, 0, 0);
+    const classData = await prisma.class.findUnique({ where: { id: classId } });
+    if (!classData) {
+      return res.status(404).json({ message: 'Class not found.' });
+    }
+
+    const normalizedRecords = Array.from(
+      new Map(
+        records
+          .filter((record: any) => record?.studentId)
+          .map((record: { studentId: string; status: string }) => [record.studentId, {
+            studentId: record.studentId,
+            status: String(record.status || '').toUpperCase(),
+          }])
+      ).values()
+    );
+
+    if (normalizedRecords.length === 0) {
+      return res.status(400).json({ message: 'At least one attendance record is required.' });
+    }
+
+    const validStatuses = new Set(['PRESENT', 'ABSENT', 'LATE']);
+    const invalidStatus = normalizedRecords.find((record) => !validStatuses.has(record.status));
+    if (invalidStatus) {
+      return res.status(400).json({ message: `Invalid attendance status: ${invalidStatus.status}` });
+    }
+
+    const studentIds = normalizedRecords.map((record) => record.studentId);
+    const classStudents = await prisma.student.findMany({
+      where: { id: { in: studentIds }, classId },
+      select: { id: true },
+    });
+
+    if (classStudents.length !== studentIds.length) {
+      const validStudentIds = new Set(classStudents.map((student) => student.id));
+      const invalidStudentIds = studentIds.filter((studentId) => !validStudentIds.has(studentId));
+      return res.status(400).json({
+        message: 'One or more students are not assigned to this class.',
+        invalidStudentIds,
+      });
+    }
+
+    const attendanceDate = normalizeDate(date);
 
     const results = await prisma.$transaction(
-      records.map((r: { studentId: string; status: string }) =>
+      normalizedRecords.map((r: { studentId: string; status: string }) =>
         (prisma.attendance as any).upsert({
           where: {
             studentId_classId_date: {
@@ -162,8 +232,7 @@ export const getAttendanceByClass = async (req: Request, res: Response) => {
   const { date } = req.query;
 
   try {
-    const targetDate = date ? new Date(date as string) : new Date();
-    targetDate.setHours(0, 0, 0, 0);
+    const targetDate = normalizeDate(date as string | undefined);
     const nextDay = new Date(targetDate);
     nextDay.setDate(nextDay.getDate() + 1);
 
@@ -225,9 +294,8 @@ export const getStudentAttendance = async (req: Request, res: Response) => {
 export const exportAttendanceCSV = async (req: Request, res: Response) => {
   try {
     const { from, to } = req.query;
-    const fromDate = from ? new Date(from as string) : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-    const toDate = to ? new Date(to as string) : new Date();
-    fromDate.setHours(0, 0, 0, 0);
+    const fromDate = from ? normalizeDate(from as string) : normalizeDate(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000));
+    const toDate = to ? normalizeDate(to as string) : normalizeDate();
     toDate.setHours(23, 59, 59, 999);
 
     const records = await prisma.attendance.findMany({
@@ -247,13 +315,13 @@ export const exportAttendanceCSV = async (req: Request, res: Response) => {
       const date = new Date(r.date).toLocaleDateString();
       const markedAt = r.markedAt ? new Date(r.markedAt).toLocaleString() : '';
       return [
-        date,
-        r.student?.rollNumber || '',
-        `"${r.student?.user?.name || ''}"`,
-        r.student?.user?.email || '',
-        `"${r.class?.name || ''}"`,
-        r.status,
-        markedAt,
+        csvCell(date),
+        csvCell(r.student?.rollNumber || ''),
+        csvCell(r.student?.user?.name || ''),
+        csvCell(r.student?.user?.email || ''),
+        csvCell(r.class?.name || ''),
+        csvCell(r.status),
+        csvCell(markedAt),
       ].join(',');
     });
 
